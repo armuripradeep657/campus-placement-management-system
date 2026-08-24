@@ -6,17 +6,19 @@ import {
   TrendingUp, 
   Play, 
   RotateCcw, 
-  CheckCircle,
-  GraduationCap,
-  Sparkles,
-  ArrowRight,
-  Bell,
-  Trash2,
-  Megaphone,
-  Send,
-  Calendar,
-  FileText,
-  AlertCircle
+  CheckCircle, 
+  GraduationCap, 
+  Sparkles, 
+  ArrowRight, 
+  Bell, 
+  Trash2, 
+  Megaphone, 
+  Send, 
+  Calendar, 
+  FileText, 
+  AlertCircle,
+  Plus,
+  Upload
 } from "lucide-react";
 
 interface DBStudent {
@@ -237,20 +239,36 @@ export const Dashboard: React.FC<{ setActiveTab: (tab: string) => void }> = ({ s
       {/* Overview Intro Banner */}
       <section id="hero_intro" className="relative overflow-hidden rounded-3xl bg-indigo-900 text-white p-6 shadow-md">
         <div className="absolute top-0 right-0 bg-indigo-800 h-48 w-48 rounded-full blur-2xl opacity-40" />
-        <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse shrink-0" />
-            <h3 className="text-sm font-extrabold tracking-tight">Placement Matching System</h3>
+            <div className="bg-yellow-400/20 p-2 rounded-xl text-yellow-300">
+              <Sparkles className="h-5 w-5 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold tracking-tight">Admin Placement & Student Management Portal</h3>
+              <p className="text-xs text-indigo-200">Full administrative access to add student records, upload batch data, and run placement matching.</p>
+            </div>
           </div>
-          <button
-            id="dashboard_run_alloc_btn"
-            onClick={handleRunAllocation}
-            disabled={allocationLoading}
-            className="w-full sm:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-indigo-950 font-extrabold rounded-xl text-xs uppercase tracking-wider cursor-pointer active:scale-[0.98] transition-all duration-200 disabled:opacity-50 text-center shadow-md shadow-indigo-950/20"
-          >
-            <Play className="h-4 w-4" />
-            <span>{allocationLoading ? "Processing Match..." : "Run Auto-Allocation"}</span>
-          </button>
+          
+          <div className="flex items-center flex-wrap gap-2.5 w-full md:w-auto">
+            <button
+              id="dashboard_add_students_btn"
+              onClick={() => setActiveTab("students")}
+              className="flex-1 md:flex-initial flex items-center justify-center space-x-2 px-4 py-2.5 bg-white hover:bg-slate-100 text-indigo-950 font-extrabold rounded-xl text-xs uppercase tracking-wider cursor-pointer active:scale-[0.98] transition-all duration-200 shadow-sm"
+            >
+              <Plus className="h-4 w-4 text-indigo-600" />
+              <span>Add Students Data</span>
+            </button>
+            <button
+              id="dashboard_run_alloc_btn"
+              onClick={handleRunAllocation}
+              disabled={allocationLoading}
+              className="flex-1 md:flex-initial flex items-center justify-center space-x-2 px-5 py-2.5 bg-yellow-400 hover:bg-yellow-300 text-indigo-950 font-extrabold rounded-xl text-xs uppercase tracking-wider cursor-pointer active:scale-[0.98] transition-all duration-200 disabled:opacity-50 shadow-md shadow-indigo-950/20"
+            >
+              <Play className="h-4 w-4" />
+              <span>{allocationLoading ? "Processing..." : "Run Auto-Allocation"}</span>
+            </button>
+          </div>
         </div>
       </section>
 

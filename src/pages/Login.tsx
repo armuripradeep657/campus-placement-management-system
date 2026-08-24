@@ -9,7 +9,11 @@ import {
   CheckCircle2, 
   Eye, 
   EyeOff,
-  KeyRound
+  KeyRound,
+  Shield,
+  Sparkles,
+  ArrowRight,
+  LogIn
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import emailjs from "emailjs-com";
@@ -155,6 +159,41 @@ export const Login: React.FC = () => {
       } catch (logErr) {
         console.error("Failed to register network error log:", logErr);
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDirectDemoLogin = async (demoId: string, demoPass = "admin") => {
+    setLoginId(demoId);
+    setPassword(demoPass);
+    setMsg(null);
+    setLoading(true);
+
+    try {
+      const res = await login(demoId, demoPass);
+      if (res.success) {
+        // Log authorized login
+        try {
+          await fetch("/api/admin/login-log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              adminId: demoId,
+              email: demoId === "123456" ? "campusplacementsimats@saveetha.com" : `${demoId}@saveetha.in`,
+              action: demoId === "123456" || demoId === "192472118" ? "Demo Admin Login" : "Demo Student Login",
+              details: `Demo session initiated for ${demoId}.`,
+              status: "Authorized"
+            })
+          });
+        } catch (e) {
+          // ignore logging error
+        }
+      } else {
+        setMsg({ type: "error", text: res.error || "Demo login failed" });
+      }
+    } catch (err) {
+      setMsg({ type: "error", text: "Connection error during demo authentication." });
     } finally {
       setLoading(false);
     }
@@ -611,6 +650,98 @@ export const Login: React.FC = () => {
                 >
                   {loading ? "Authenticating Session..." : "Verify & Enter Portal"}
                 </button>
+
+                {/* Demo Login Access Section */}
+                <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                      <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>Direct Demo Portal Access</span>
+                    </div>
+                    <span className="text-[10px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-100 font-mono">
+                      Pass: admin
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2">
+                    {/* Direct Admin Access Button */}
+                    <button
+                      id="direct_admin_access_btn"
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleDirectDemoLogin("ADMIN", "admin")}
+                      className="group relative flex items-center justify-between p-3 text-left bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white rounded-xl transition-all duration-200 cursor-pointer shadow-md active:scale-[0.99] disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-white/20 text-white flex items-center justify-center shadow-inner">
+                          <Shield className="w-4 h-4 text-yellow-300" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-white flex items-center gap-1.5">
+                            Direct Admin Access
+                            <span className="text-[9px] font-bold bg-yellow-400 text-indigo-950 px-1.5 py-0.2 rounded uppercase">Super Admin</span>
+                          </div>
+                          <div className="text-[11px] text-indigo-100">Add Students Data, Manage Recruiters & Placements</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 text-xs font-bold text-yellow-300 group-hover:translate-x-1 transition-transform">
+                        <span>Enter</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </div>
+                    </button>
+
+                    {/* Student Demo Button */}
+                    <button
+                      id="demo_student_login_btn"
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleDirectDemoLogin("192472178", "admin")}
+                      className="group relative flex items-center justify-between p-2.5 text-left bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 rounded-xl transition-all duration-150 cursor-pointer shadow-xs disabled:opacity-50"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                          <GraduationCap className="w-3.5 h-3.5" />
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
+                            Student Portal Access
+                            <span className="text-[9px] font-medium text-emerald-700 bg-emerald-100 px-1 rounded">B.Shasidhar</span>
+                          </div>
+                          <div className="text-[10px] text-slate-500 font-mono">ID: 192472178</div>
+                        </div>
+                      </div>
+                      <LogIn className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-700 transition" />
+                    </button>
+                  </div>
+
+                  {/* Quick Alternate Admin Fill Credentials */}
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <span className="text-[10px] text-slate-400">Other Admin IDs:</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginId("192472118");
+                        setPassword("admin");
+                        setMsg(null);
+                      }}
+                      className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                    >
+                      Admin 192472118
+                    </button>
+                    <span className="text-slate-300">•</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoginId("123456");
+                        setPassword("admin");
+                        setMsg(null);
+                      }}
+                      className="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer"
+                    >
+                      Head 123456
+                    </button>
+                  </div>
+                </div>
               </form>
             </motion.div>
           ) : (

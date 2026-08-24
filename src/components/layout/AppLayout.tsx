@@ -133,11 +133,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children, activeTab, setAc
           </div>
           <div className="flex items-center space-x-5">
             <div className="text-right">
-              <p className="text-xs font-medium text-slate-500">Welcome Coordinator,</p>
-              <p className="text-sm font-bold text-slate-900">Dr. Pradeep Kumar</p>
+              <p className="text-xs font-medium text-slate-500">Welcome Administrator,</p>
+              <p className="text-sm font-bold text-slate-900">{user?.name || "Dr. Pradeep Kumar"}</p>
             </div>
             <div className="h-10 w-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 text-white flex items-center justify-center font-bold text-sm shadow-md">
-              PK
+              {user?.name ? user.name.slice(0, 2).toUpperCase() : "AD"}
             </div>
           </div>
         </header>

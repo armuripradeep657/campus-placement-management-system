@@ -362,25 +362,28 @@ let students: Student[] = [
 
 let admins: Admin[] = [
   {
+    id: "ADMIN",
+    loginId: "ADMIN",
+    email: "admin@saveetha.in",
+    password: "admin",
+    role: "admin",
+    name: "SIMATS CPMS Administrator"
+  },
+  {
     id: "192472118",
     loginId: "192472118",
     email: "campusplacementsimats@saveetha.com",
+    password: "admin",
     role: "admin",
-    name: "A.pradeep (Placement Coordinator)"
+    name: "Dr. A. Pradeep (Placement Administrator)"
   },
   {
     id: "123456",
     loginId: "123456",
     email: "campusplacementsimats@saveetha.com",
+    password: "admin",
     role: "admin",
-    name: "CHARAN (Head of Placement)"
-  },
-  {
-    id: "ADMIN",
-    loginId: "ADMIN",
-    email: "admin@saveetha.in",
-    role: "admin",
-    name: "SIMATS CPMS Administrator"
+    name: "Dr. Charan (Head Placement Administrator)"
   }
 ];
 
@@ -1225,11 +1228,8 @@ app.use((req, res, next) => {
   next();
 });
 
-async function startServer() {
-  const PORT = 3000;
-
-  // API base route diagnostics
-  app.get("/api/health", async (req, res) => {
+// API base route diagnostics
+app.get("/api/health", async (req, res) => {
     const dbUrl = getDbUrl();
     let dbStatus = "unconfigured";
     let dbMessage = "";
@@ -1963,6 +1963,9 @@ async function startServer() {
     }
   });
 
+async function startServer() {
+  const PORT = 3000;
+
   // Vite development server middleware
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
@@ -1986,6 +1989,11 @@ async function startServer() {
     });
   });
 }
+
+// Initial background sync for serverless / persistent cache
+syncWithFirebase().catch(err => {
+  console.log("Initial database sync check completed:", err?.message || "Synced");
+});
 
 // Only start the standalone HTTP listener when not running in Vercel serverless environment
 if (!process.env.VERCEL) {
