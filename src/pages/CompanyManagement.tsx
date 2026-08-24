@@ -10,8 +10,11 @@ import {
   CheckCircle,
   X,
   CreditCard,
-  Users
+  Users,
+  Sparkles,
+  Filter
 } from "lucide-react";
+import { EmptyStatePlaceholder } from "../components/EmptyStatePlaceholder";
 
 interface Company {
   id: string;
@@ -259,11 +262,82 @@ export const CompanyManagement: React.FC = () => {
           <div className="md:col-span-3 py-16 text-center text-xs font-semibold text-slate-400">
             Consulting hiring database...
           </div>
+        ) : companies.length === 0 ? (
+          <div className="md:col-span-3">
+            <EmptyStatePlaceholder
+              id="empty_companies_all"
+              icon={Building2}
+              badge="Recruiter Network Empty"
+              title="No Corporate Partners Registered"
+              description="Register visiting campus recruiters to establish hiring partner criteria, specify tech stacks, declare CTC compensation packages, and set candidate quota capacities."
+              accentColor="emerald"
+              variant="dashed"
+              primaryAction={{
+                id: "empty_state_register_company_btn",
+                label: "Register First Recruiter",
+                icon: Plus,
+                onClick: () => {
+                  resetForm();
+                  setShowAddModal(true);
+                }
+              }}
+              steps={[
+                {
+                  stepNumber: 1,
+                  title: "Register Company Profile",
+                  description: "Specify company name (e.g. Google, Zoho, Microsoft) and hiring role title (e.g. Full Stack Developer).",
+                  badge: "Profile"
+                },
+                {
+                  stepNumber: 2,
+                  title: "Define Target Skills",
+                  description: "List comma-separated skill requirements (e.g. React, Node.js, Java, SQL, Python) for algorithmic matching.",
+                  badge: "Requirements"
+                },
+                {
+                  stepNumber: 3,
+                  title: "Set Package & Capacity",
+                  description: "Configure offer LPA (e.g. 8.5 LPA) and hiring seat quota to feed the Greedy-CGPA allocation engine.",
+                  badge: "Quota Limits"
+                }
+              ]}
+              tip="The CPMS allocation algorithm matches students to companies based on high-CGPA priority and technical skill overlap. Adding multiple recruiters unlocks rich cross-eligibility matrices."
+            />
+          </div>
         ) : filteredCompanies.length === 0 ? (
-          <div className="md:col-span-3 py-16 text-center bg-white border border-dashed border-slate-100 rounded-3xl p-6">
-            <Building2 className="h-10 w-10 mx-auto text-slate-200 mb-2" />
-            <p className="text-xs font-semibold text-slate-450">No placement partners matching filters.</p>
-            <p className="text-[10px] text-slate-400 max-w-sm mx-auto mt-1">Add profiles by clicking "Register Recruiter" above.</p>
+          <div className="md:col-span-3">
+            <EmptyStatePlaceholder
+              id="empty_companies_search"
+              icon={Search}
+              badge="Search Result"
+              title="No Matching Recruiters Found"
+              description={`We couldn't find any corporate recruiters or job roles matching "${searchQuery}".`}
+              accentColor="slate"
+              variant="dashed"
+              filterDetails={{
+                searchTerm: searchQuery,
+                onReset: () => setSearchQuery("")
+              }}
+              primaryAction={{
+                id: "empty_state_clear_search_btn",
+                label: "Clear Search Query",
+                icon: Building2,
+                onClick: () => setSearchQuery("")
+              }}
+              secondaryActions={[
+                {
+                  id: "empty_state_new_recruiter_btn",
+                  label: "Register Recruiter",
+                  icon: Plus,
+                  variant: "outline",
+                  onClick: () => {
+                    resetForm();
+                    setShowAddModal(true);
+                  }
+                }
+              ]}
+              tip="Try searching by company name (e.g. 'Amazon'), industry keywords, or specific job titles (e.g. 'Frontend', 'Analyst')."
+            />
           </div>
         ) : (
           filteredCompanies.map(company => (

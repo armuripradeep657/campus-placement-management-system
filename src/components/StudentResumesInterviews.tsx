@@ -13,11 +13,14 @@ import {
   Send, 
   Mail, 
   Info, 
-  ShieldCheck,
-  ChevronRight,
-  ClipboardList
+  ShieldCheck, 
+  ChevronRight, 
+  ClipboardList,
+  GraduationCap,
+  UserCheck
 } from "lucide-react";
 import emailjs from "emailjs-com";
+import { EmptyStatePlaceholder } from "./EmptyStatePlaceholder";
 
 interface Company {
   id: string;
@@ -801,10 +804,37 @@ export const StudentResumesInterviews: React.FC<StudentResumesInterviewsProps> =
 
           </>
         ) : (
-          <div className="bg-white py-24 border-2 border-dashed border-slate-150 rounded-2xl flex flex-col items-center justify-center text-center p-6 my-auto">
-            <ClipboardList className="h-12 w-12 text-slate-200 mb-2 animate-bounce-short" />
-            <p className="text-xs font-black text-slate-450 uppercase tracking-widest">Workspace inactive</p>
-            <p className="text-[10px] text-slate-400 max-w-sm mt-1">Please select a student from the sidebar Verification Roster to review profiles, update resume status checkpoints, and schedule recruiter interviews.</p>
+          <div className="my-auto py-8">
+            <EmptyStatePlaceholder
+              id="empty_resumes_workspace"
+              icon={UserCheck}
+              badge="Audit Workspace Inactive"
+              title="Select a Student to Begin Audit"
+              description="Choose a student record from the Verification Roster on the left to examine their academic credentials, review professional resumes, assign verification statuses, and coordinate interviews."
+              accentColor="indigo"
+              variant="dashed"
+              steps={[
+                {
+                  stepNumber: 1,
+                  title: "Inspect Student Dossier",
+                  description: "Review academic CGPA, department metrics, and listed technical skill proficiencies.",
+                  badge: "Profile Review"
+                },
+                {
+                  stepNumber: 2,
+                  title: "Evaluate Resume Status",
+                  description: "Set status to Under Review, Shortlisted, Approved, or Rejected with coordinator feedback.",
+                  badge: "Verification"
+                },
+                {
+                  stepNumber: 3,
+                  title: "Schedule Interviews",
+                  description: "Assign candidate to visiting recruiter drives and dispatch real-time email notifications.",
+                  badge: "Scheduling"
+                }
+              ]}
+              tip="Selecting any student from the left panel automatically loads their resume status history and existing interview timetable."
+            />
           </div>
         )}
       </div>

@@ -32,6 +32,7 @@ import emailjs from "emailjs-com";
 import * as XLSX from "xlsx";
 import { StudentResumesInterviews } from "../components/StudentResumesInterviews";
 import { StudentCSVImport } from "../components/StudentCSVImport";
+import { EmptyStatePlaceholder } from "../components/EmptyStatePlaceholder";
 
 export interface Interview {
   id: string;
@@ -568,6 +569,19 @@ export const StudentManagement: React.FC = () => {
     XLSX.writeFile(wb, "SIMATS_Students_Placements_Eligibility.xlsx");
   };
 
+  // Sample CSV Template Downloader
+  const handleDownloadSampleCsv = () => {
+    const csvContent = `id,name,email,department,cgpa,skills\n19240101,Aditya Kulkarni,aditya.k@saveetha.in,Computer Science & Engineering,9.6,"React, TypeScript, Java, SQL"\n19240102,Sanjana Nair,sanjana.nair@saveetha.in,Information Technology,9.2,"Java, Spring Boot, PostgreSQL, SQL"\n19240103,Pranav Reddy,pranav.reddy@saveetha.in,Computer Science & Engineering,8.9,"React, Node.js, Express, SQL"`;
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "SIMATS_Student_Upload_Template.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // Aesthetics functions
   const getCgpaBadgeClass = (cgpa: number) => {
     if (cgpa >= 9.0) return "bg-emerald-50 text-emerald-700 border-emerald-200/50";
@@ -871,24 +885,97 @@ export const StudentManagement: React.FC = () => {
           {loading ? (
             <div className="py-12 text-center text-xs text-slate-400">Loading student logs...</div>
           ) : students.length === 0 ? (
-            <div className="py-16 text-center text-slate-400">
-              <GraduationCap className="h-10 w-10 mx-auto text-slate-200 mb-2" />
-              <p className="text-xs font-bold">No students registered in CPMS.</p>
-              <p className="text-[10px] text-slate-400 max-w-sm mx-auto mt-1">Please populate student logs by clicking "Add Student" above.</p>
+            <div className="p-8">
+              <EmptyStatePlaceholder
+                id="empty_students_all"
+                icon={GraduationCap}
+                badge="SIMATS Registry Empty"
+                title="No Students Registered Yet"
+                description="Your campus placement database is currently empty. Add individual student profiles or bulk import batches using CSV to begin tracking academic records, CGPA rankings, and placement eligibility."
+                accentColor="indigo"
+                variant="dashed"
+                primaryAction={{
+                  id: "empty_state_add_student_btn",
+                  label: "Add First Student",
+                  icon: Plus,
+                  onClick: () => {
+                    resetForm();
+                    setShowAddModal(true);
+                  }
+                }}
+                secondaryActions={[
+                  {
+                    id: "empty_state_bulk_import_btn",
+                    label: "Bulk Import CSV",
+                    icon: Upload,
+                    variant: "outline",
+                    onClick: () => setShowBulkImport(true)
+                  },
+                  {
+                    id: "empty_state_sample_csv_btn",
+                    label: "Download Sample CSV",
+                    icon: Download,
+                    variant: "ghost",
+                    onClick: handleDownloadSampleCsv
+                  }
+                ]}
+                steps={[
+                  {
+                    stepNumber: 1,
+                    title: "Add Profiles & Skills",
+                    description: "Input student roll numbers, departments, CGPAs, and key technical skills (e.g. React, Java, Python).",
+                    badge: "Data Entry"
+                  },
+                  {
+                    stepNumber: 2,
+                    title: "Audit Document Vaults",
+                    description: "Review academic marksheets, degree certificates, and fee clearance receipts in SEC audit vaults.",
+                    badge: "Verification"
+                  },
+                  {
+                    stepNumber: 3,
+                    title: "Run Placement Matches",
+                    description: "Automatically compute recruiter eligibility scores and schedule corporate interviews.",
+                    badge: "Allocation"
+                  }
+                ]}
+                tip="You can import hundreds of students simultaneously using CSV. Make sure column headers match: id, name, email, department, cgpa, skills."
+              />
             </div>
           ) : displayStudents.length === 0 ? (
-            <div className="py-16 text-center text-slate-400">
-              <Filter className="h-10 w-10 mx-auto text-slate-350 mb-2" />
-              <p className="text-xs font-bold">No students matching the "{quickFilter}" filter.</p>
-              <p className="text-[10px] text-slate-400 max-w-sm mx-auto mt-1">
-                Currently, there are no students with this status in our records. Select a different filter or click {" "}
-                <button 
-                  onClick={() => setQuickFilter("All")} 
-                  className="font-extrabold underline text-indigo-600 hover:text-indigo-800 transition bg-transparent border-none p-0 inline cursor-pointer outline-none"
-                >
-                  All Students
-                </button> to view all profiles.
-              </p>
+            <div className="p-8">
+              <EmptyStatePlaceholder
+                id="empty_students_filtered"
+                icon={Filter}
+                badge="Filter Result"
+                title={`No Students Match "${quickFilter}"`}
+                description={`There are currently no student records categorized under the "${quickFilter}" criteria in the SIMATS CPMS database.`}
+                accentColor="slate"
+                variant="dashed"
+                filterDetails={{
+                  filterName: quickFilter,
+                  onReset: () => setQuickFilter("All")
+                }}
+                primaryAction={{
+                  id: "empty_state_reset_filter_btn",
+                  label: "Show All Students",
+                  icon: GraduationCap,
+                  onClick: () => setQuickFilter("All")
+                }}
+                secondaryActions={[
+                  {
+                    id: "empty_state_filtered_add_btn",
+                    label: "Add New Student",
+                    icon: Plus,
+                    variant: "outline",
+                    onClick: () => {
+                      resetForm();
+                      setShowAddModal(true);
+                    }
+                  }
+                ]}
+                tip="To see students in this category, update student placement statuses in the table or run the automated placement allocation engine."
+              />
             </div>
           ) : activeTab === "list" ? (
             

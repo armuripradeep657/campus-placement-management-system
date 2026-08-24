@@ -16,9 +16,11 @@ import {
   Info,
   Settings,
   Check,
-  X
+  X,
+  Sparkles
 } from "lucide-react";
 import emailjs from 'emailjs-com';
+import { EmptyStatePlaceholder } from "../components/EmptyStatePlaceholder";
 
 interface Allocation {
   studentId: string;
@@ -563,11 +565,70 @@ export const PlacementAllocation: React.FC = () => {
               <tr>
                 <td colSpan={10} className="py-12 text-center text-slate-400 font-semibold">Loading sheets ...</td>
               </tr>
+            ) : students.length === 0 ? (
+              <tr>
+                <td colSpan={10} className="p-8">
+                  <EmptyStatePlaceholder
+                    id="empty_allocations_all"
+                    icon={GraduationCap}
+                    badge="Candidate Roster Empty"
+                    title="No Candidates Found in System"
+                    description="The campus placement allocation algorithm requires registered students and recruiters to compute optimal hiring allocations."
+                    accentColor="indigo"
+                    variant="minimal"
+                    steps={[
+                      {
+                        stepNumber: 1,
+                        title: "Register Student Cohorts",
+                        description: "Add candidates with academic CGPAs and technical skill tags in Student Management.",
+                        badge: "Profiles"
+                      },
+                      {
+                        stepNumber: 2,
+                        title: "Configure Recruiters",
+                        description: "Define job roles, required skills, and seat quotas in Company Management.",
+                        badge: "Requirements"
+                      },
+                      {
+                        stepNumber: 3,
+                        title: "Execute Greedy-CGPA Run",
+                        description: "Launch the matching engine to allocate highest-ranked students to high-CTC recruiters.",
+                        badge: "Matching"
+                      }
+                    ]}
+                    tip="The allocation engine matches candidates using high-CGPA priority and greedy skill overlap."
+                  />
+                </td>
+              </tr>
             ) : filteredStudents.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-16 text-center text-slate-400">
-                  <CheckSquare className="h-9 w-9 mx-auto text-slate-200 mb-2" />
-                  <p className="font-bold text-xs text-slate-500">No records correspond to active filters.</p>
+                <td colSpan={10} className="p-8">
+                  <EmptyStatePlaceholder
+                    id="empty_allocations_filtered"
+                    icon={Filter}
+                    badge="Filter Result"
+                    title="No Candidates Match Current Filters"
+                    description={`There are currently no candidates matching Department: "${selectedDept}" and Allocation Status: "${selectedStatus}".`}
+                    accentColor="slate"
+                    variant="minimal"
+                    filterDetails={{
+                      filterName: `${selectedDept} | ${selectedStatus}`,
+                      onReset: () => {
+                        setSelectedDept("All Departments");
+                        setSelectedStatus("All");
+                      }
+                    }}
+                    primaryAction={{
+                      id: "empty_state_reset_alloc_filters_btn",
+                      label: "Reset Table Filters",
+                      icon: Filter,
+                      onClick: () => {
+                        setSelectedDept("All Departments");
+                        setSelectedStatus("All");
+                      }
+                    }}
+                    tip="Select 'All Departments' and 'All Allocation States' to view the complete prioritized student roster."
+                  />
                 </td>
               </tr>
             ) : (
